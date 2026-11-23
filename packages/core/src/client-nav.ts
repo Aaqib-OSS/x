@@ -42,6 +42,7 @@ export const CLIENT_NAV_SCRIPT = `
   window.__xNav = true;
 
   var cache = new Map();
+  var navGeneration = 0;
 
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0) return;
@@ -131,9 +132,11 @@ export const CLIENT_NAV_SCRIPT = `
   }
 
   function navigate(url, push) {
+    var generation = ++navGeneration;
     setLoading(true);
     prefetch(url)
       .then(function (payload) {
+        if (generation !== navGeneration) return;
         if (!payload.isHtml) {
           location.href = url.href;
           return;
@@ -167,10 +170,11 @@ export const CLIENT_NAV_SCRIPT = `
         window.scrollTo(0, 0);
       })
       .catch(function () {
+        if (generation !== navGeneration) return;
         location.href = url.href;
       })
       .finally(function () {
-        setLoading(false);
+        if (generation === navGeneration) setLoading(false);
       });
   }
 
